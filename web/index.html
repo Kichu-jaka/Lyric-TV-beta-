@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LyricTV — Retro &amp; Ambient Lyric Display</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Orbitron:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Share+Tech+Mono&family=Silkscreen:wght@400;700&family=Syne:wght@600;700;800&family=VT323&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/templates.css" />
+</head>
+<body>
+    <!-- App Startup Loading Screen -->
+    <div id="boot-loader" role="status" aria-live="polite">
+        <div class="boot-glow"></div>
+        <div class="boot-card liquid-glass">
+            <div class="drawer-sheen"></div>
+            <div class="boot-emblem" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <h1 class="boot-title">Lyric TV</h1>
+            <div class="boot-byline">by <span>Ren</span></div>
+            <div class="boot-progress-track">
+                <div id="boot-progress-bar" class="boot-progress-fill"></div>
+            </div>
+            <div id="boot-status" class="boot-status">Initializing studio engine&hellip;</div>
+        </div>
+    </div>
+
+    <main id="stage">
+        <canvas id="scene-bg-canvas"></canvas>
+        <div id="template-root"></div>
+        <canvas id="edge-glow-canvas"></canvas>
+        <div id="fx-overlay"></div>
+    </main>
+
+    <!-- Top Liquid Glass Status Pill -->
+    <header id="top-pill" class="liquid-glass">
+        <span id="status-dot" class="status-dot demo"></span>
+        <span id="source-label">DEMO MODE</span>
+        <span class="pill-sep">&bull;</span>
+        <span id="lyric-status-label">Synced Lyrics</span>
+    </header>
+
+    <!-- Subtle Edge Handle Hints when Drawers are Tucked -->
+    <div id="edge-hint-left" class="edge-hint left" aria-hidden="true"></div>
+    <div id="edge-hint-right" class="edge-hint right" aria-hidden="true"></div>
+
+    <!-- Left Liquid Glass Drawer: Pure Visual Template Previews -->
+    <aside id="left-drawer" class="liquid-glass side-drawer left" aria-label="Template Gallery">
+        <div class="drawer-sheen"></div>
+        <div id="template-strip" class="preview-grid"></div>
+    </aside>
+
+    <!-- Right Liquid Glass Drawer: Playback, Source & Sync Controls -->
+    <aside id="right-drawer" class="liquid-glass side-drawer right" aria-label="Playback Controls">
+        <div class="drawer-sheen"></div>
+
+        <div class="glass-section">
+            <div class="glass-row">
+                <button id="btn-mode-auto" class="g-btn active" title="Auto-detect Windows background music">Auto</button>
+                <button id="btn-mode-demo" class="g-btn" title="Built-in demo tracks">Demo</button>
+                <button id="btn-demo-sound" class="g-btn" title="Toggle demo synth audio">Sound</button>
+                <button id="btn-local-file" class="g-btn" title="Load local MP3/WAV or .LRC">File</button>
+                <input id="file-input" type="file" accept="audio/*,.lrc,.txt" multiple hidden />
+            </div>
+        </div>
+
+        <div class="glass-section sp-player-section">
+            <div id="sp-player-card" class="sp-mini-card">
+                <div id="sp-mini-art" class="sp-mini-art" aria-hidden="true">&#9835;</div>
+                <div class="sp-mini-meta">
+                    <div id="sp-mini-title" class="sp-mini-title">No Track</div>
+                    <div id="sp-mini-artist" class="sp-mini-artist">Spotify Linked Player</div>
+                </div>
+                <button id="sp-link-pill" class="sp-link-pill" title="Open Spotify link settings">Link</button>
+            </div>
+            <div class="glass-row transport-row">
+                <button id="btn-prev" class="g-btn icon" title="Previous track">&#9198;</button>
+                <button id="btn-skip-back" class="g-btn sm skip" title="Skip back 10s">-10s</button>
+                <button id="btn-play" class="g-btn icon primary" title="Play / Pause (Space)">&#9654; &#10074;&#10074;</button>
+                <button id="btn-skip-fwd" class="g-btn sm skip" title="Skip forward 10s">+10s</button>
+                <button id="btn-next" class="g-btn icon" title="Next track">&#9197;</button>
+            </div>
+            <div class="scrubber-wrap">
+                <span id="lbl-cur-time">00:00</span>
+                <input id="scrubber" type="range" min="0" max="1000" value="0" title="Drag to seek track position" />
+                <span id="lbl-dur-time">00:00</span>
+            </div>
+            <div class="glass-row" style="margin-top: 6px;">
+                <button id="btn-import-spotify" class="g-btn sm" title="Import synced lyrics directly from the linked Spotify track">&#8681; Import Spotify Lyrics</button>
+            </div>
+        </div>
+
+        <div class="glass-section">
+            <div class="glass-row sync-row">
+                <button id="btn-off-minus5" class="g-btn sm" title="Delay -0.5s">-0.5</button>
+                <button id="btn-off-minus" class="g-btn sm" title="Delay -0.1s ([)">-0.1</button>
+                <span id="lbl-offset" class="offset-readout" title="Click to reset to 0.0s">0.0s</span>
+                <button id="btn-off-plus" class="g-btn sm" title="Advance +0.1s (])">+0.1</button>
+                <button id="btn-off-plus5" class="g-btn sm" title="Advance +0.5s">+0.5</button>
+            </div>
+        </div>
+
+        <div class="glass-section">
+            <div class="glass-row">
+                <button id="btn-reveal" class="g-btn" title="Cycle lyric reveal style">Type: VCR</button>
+                <button id="btn-fx" class="g-btn" title="Cycle vignette/FX level">FX: Full</button>
+            </div>
+            <div class="glow-slider-row">
+                <span class="glow-lbl">Glow</span>
+                <input id="glow-slider" type="range" min="0" max="180" value="100" title="Edge glow intensity (0% - 180%)" />
+                <span id="lbl-glow-val" class="glow-val">100%</span>
+            </div>
+            <div class="glass-row" style="margin-top: 6px;">
+                <button id="btn-lyrics-modal" class="g-btn" title="Search, pick, or sync .LRC lyrics">Lyrics</button>
+                <button id="btn-spotify-modal" class="g-btn" title="Connect Spotify Web API for exact progress_ms &amp; HD album art">Spotify</button>
+            </div>
+            <div class="glass-row" style="margin-top: 6px;">
+                <button id="btn-fullscreen" class="g-btn" style="flex:1;" title="True Fullscreen without taskbar or title bar (F / Double-click)">&#x26F6; Fullscreen</button>
+            </div>
+        </div>
+        <a id="ig-watermark" href="https://instagram.com/dr.renloveswhat" target="_blank" rel="noopener noreferrer" title="Instagram @dr.renloveswhat">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/>
+                <circle cx="12" cy="12" r="4.2"/>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            <span>@dr.renloveswhat</span>
+        </a>
+    </aside>
+
+    <!-- Spotify API Connect Modal (PKCE OAuth 2.0) -->
+    <div id="spotify-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-card liquid-glass">
+            <div class="modal-header">
+                <h2>Spotify Web API (Exact Sync &amp; HD Art)</h2>
+                <button id="btn-close-spotify" class="g-btn" style="flex:0 0 auto; padding:6px 14px;">Close</button>
+            </div>
+            <p id="spotify-status-text" style="font-size:12px; color:var(--text-dim); line-height:1.5;">
+                Connect your Spotify account via OAuth 2.0 PKCE for exact <code>progress_ms</code> timing, 640&times;640 cover art, and Spotify Connect support across devices.
+            </p>
+            <div style="font-size:11.5px; color:var(--text-dim); background:rgba(0,0,0,0.28); padding:10px 12px; border-radius:10px; line-height:1.55;">
+                1. Create a free app at <code>developer.spotify.com/dashboard</code><br/>
+                2. Add Redirect URI: <code id="spotify-redirect-uri" style="color:#86efac; user-select:all;">http://127.0.0.1:41937/api/spotify/callback</code><br/>
+                3. Paste your <strong>Client ID</strong> below and click <strong>Connect Spotify</strong>.
+            </div>
+            <div class="search-row">
+                <input id="spotify-client-id" type="text" placeholder="Paste Spotify Client ID..." />
+                <button id="btn-spotify-connect" class="g-btn active" style="flex:0 0 auto; padding:8px 14px;">Connect Spotify</button>
+            </div>
+            <div class="glass-row" style="justify-content: space-between;">
+                <span id="spotify-error-text" style="font-size:11px; color:#fca5a5;"></span>
+                <button id="btn-spotify-disconnect" class="g-btn sm" style="flex:0 0 auto; padding:6px 12px; display:none;">Disconnect</button>
+            </div>
+            <div style="border-top: 1px solid rgba(255,255,255,0.14); padding-top: 12px; display:flex; flex-direction:column; gap:8px;">
+                <div style="font-size:12px; color:#fff;">Import Synced Lyrics Directly from Spotify</div>
+                <div class="search-row">
+                    <input id="spotify-track-url" type="text" placeholder="Paste Spotify track URL (optional — leaves blank for active song)..." />
+                    <button id="btn-spotify-import-url" class="g-btn active" style="flex:0 0 auto; padding:8px 14px;">Import</button>
+                </div>
+                <span id="spotify-import-status" style="font-size:11.5px; color:#93c5fd;"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lyrics Search & Custom LRC Modal -->
+    <div id="lyrics-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-card liquid-glass">
+            <div class="modal-header">
+                <h2>Search or Edit Synced Lyrics (.LRC)</h2>
+                <button id="btn-close-modal" class="g-btn">Close</button>
+            </div>
+            <div class="search-row">
+                <input id="modal-search-input" type="text" placeholder="Search song or artist on LRCLIB..." />
+                <button id="btn-modal-search" class="g-btn active">Search</button>
+            </div>
+            <div id="modal-results" class="search-results"></div>
+            <div class="glass-row" style="justify-content: space-between; flex-wrap: wrap;">
+                <span style="font-size:11px; color:var(--text-dim);">Click a synced result or align timestamp to now:</span>
+                <div class="glass-row" style="flex:0 0 auto;">
+                    <button id="btn-sync-first" class="g-btn sm">Sync 1st Line</button>
+                    <button id="btn-sync-reset" class="g-btn sm">Reset 0.0s</button>
+                </div>
+            </div>
+            <textarea id="modal-lrc-editor" placeholder="[00:04.20] Paste or edit .LRC timestamps here..."></textarea>
+            <div class="glass-row" style="justify-content: flex-end;">
+                <button id="btn-save-lrc" class="g-btn active" style="flex:0 0 auto; padding:8px 16px;">Save &amp; Apply Lyrics</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="drop-overlay">Drop an Audio (.mp3/.wav) or .LRC file to play</div>
+    <audio id="local-audio" hidden></audio>
+
+    <script src="/js/lrcParser.js"></script>
+    <script src="/js/demoTracks.js"></script>
+    <script src="/js/edgeGlow.js"></script>
+    <script src="/js/typeGarden.js"></script>
+    <script src="/js/fisheye3d.js"></script>
+    <script src="/js/templates.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

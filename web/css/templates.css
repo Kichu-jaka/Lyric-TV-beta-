@@ -1,0 +1,817 @@
+/* ==========================================================================
+   1. MIDNIGHT CRT TV (Photo Signature Template)
+   ========================================================================== */
+.tpl-crt-scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 52% 46%, #0b1122 0%, #040509 55%, #010102 100%);
+    overflow: hidden;
+}
+
+.crt-studio-gear-left {
+    position: absolute;
+    left: 11%;
+    top: 22%;
+    width: clamp(120px, 16vw, 230px);
+    height: clamp(220px, 44vh, 420px);
+    background: linear-gradient(125deg, #1b1f29 0%, #090b10 42%, #030406 100%);
+    border-radius: 6px;
+    transform: perspective(700px) rotateY(16deg);
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.12), -20px 30px 60px rgba(0,0,0,0.9);
+    opacity: 0.78;
+}
+.crt-studio-gear-left::before {
+    content: '';
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 14px);
+}
+
+.crt-cables-svg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 46vw;
+    height: 55vh;
+    pointer-events: none;
+    z-index: 2;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.95));
+}
+
+.crt-tv-cabinet {
+    position: relative;
+    z-index: 3;
+    width: clamp(540px, 64vw, 940px);
+    aspect-ratio: 16 / 10.6;
+    display: flex;
+    padding: clamp(14px, 1.8vw, 24px);
+    border-radius: 22px;
+    background: linear-gradient(145deg, #272b33 0%, #101217 38%, #07080b 100%);
+    box-shadow:
+        0 45px 95px rgba(0, 0, 0, 0.95),
+        0 0 90px rgba(18, 60, 175, 0.18),
+        inset 0 2px 2px rgba(255, 255, 255, 0.22),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.crt-tv-bezel {
+    flex: 1;
+    border-radius: 16px;
+    padding: clamp(10px, 1.3vw, 18px);
+    background: linear-gradient(160deg, #12141a 0%, #050608 100%);
+    box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    display: flex;
+}
+
+.crt-screen-cavity {
+    flex: 1;
+    border-radius: 28px / 22px;
+    padding: 5px;
+    background: #020305;
+    box-shadow: inset 0 0 24px #000;
+    display: flex;
+}
+
+.crt-screen-glass {
+    position: relative;
+    flex: 1;
+    border-radius: 24px / 20px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 48%, #0c2b82 0%, #071952 58%, #02081f 100%);
+    box-shadow:
+        inset 0 0 45px rgba(0, 0, 0, 0.85),
+        0 0 36px rgba(16, 75, 210, 0.35);
+    display: flex;
+    flex-direction: column;
+    padding: clamp(16px, 2.5vw, 34px);
+}
+
+.crt-phosphor-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 0, 80, 0.05) 0px 1px,
+        rgba(0, 255, 120, 0.05) 1px 2px,
+        rgba(40, 130, 255, 0.07) 2px 3px
+    );
+    z-index: 4;
+}
+
+.crt-scanlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0) 0px 2px,
+        rgba(0, 0, 0, 0.32) 2px 4px
+    );
+    z-index: 4;
+}
+
+.crt-glass-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background: radial-gradient(ellipse at 24% 18%, rgba(255, 255, 255, 0.09) 0%, transparent 45%),
+                radial-gradient(ellipse at 50% 50%, transparent 64%, rgba(0, 0, 0, 0.68) 100%);
+}
+
+.crt-osd-top {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'VT323', 'Consolas', monospace;
+    font-size: clamp(20px, 2.3vw, 32px);
+    letter-spacing: 0.08em;
+    color: #93c5fd;
+    text-shadow: -1px 0 rgba(255, 50, 180, 0.5), 1px 0 rgba(0, 255, 255, 0.65), 0 0 10px rgba(90, 175, 255, 0.75);
+}
+.crt-osd-ch {
+    font-size: 0.65em;
+    opacity: 0.6;
+}
+
+.crt-lyric-stage {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 clamp(10px, 2vw, 30px);
+}
+
+.crt-lyric-text {
+    font-family: 'VT323', 'Consolas', monospace;
+    font-size: clamp(36px, 5.2vw, 74px);
+    line-height: 1.12;
+    letter-spacing: 0.03em;
+    text-align: left;
+    max-width: 14ch;
+    word-break: break-word;
+    color: #e8fcff;
+    text-shadow:
+        -2px 0 rgba(255, 55, 195, 0.55),
+        2px 0 rgba(60, 225, 255, 0.68),
+        0 0 14px rgba(105, 225, 255, 0.88),
+        0 0 34px rgba(45, 130, 255, 0.58);
+}
+
+.crt-control-panel {
+    width: clamp(86px, 11vw, 155px);
+    margin-left: clamp(8px, 1vw, 14px);
+    border-radius: 12px;
+    padding: clamp(12px, 1.5vw, 22px) clamp(8px, 1vw, 14px);
+    background: linear-gradient(160deg, #3e4451 0%, #1c2028 24%, #0b0d12 72%, #1a1e26 100%);
+    box-shadow: inset 1px 1px 2px rgba(255,255,255,0.28), inset -2px -2px 8px rgba(0,0,0,0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(14px, 2.2vw, 28px);
+}
+
+.crt-dial-well {
+    width: clamp(54px, 6.8vw, 92px);
+    height: clamp(54px, 6.8vw, 92px);
+    border-radius: 50%;
+    background: radial-gradient(circle, #060709 45%, #232730 100%);
+    box-shadow: inset 0 4px 10px #000, 0 1px 1px rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.crt-dial {
+    position: relative;
+    width: 72%;
+    height: 72%;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #373c46 0%, #111318 65%, #07080a 100%);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.9), inset 0 1px 2px rgba(255,255,255,0.35);
+    transition: transform 0.12s ease-out;
+}
+.crt-dial-lower { transform: rotate(28deg); }
+.crt-dial-notch {
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    width: 3px;
+    height: 28%;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    background: rgba(255,255,255,0.55);
+}
+
+.crt-speaker-grille {
+    width: 82%;
+    flex: 1;
+    min-height: 55px;
+    border-radius: 4px;
+    background: repeating-linear-gradient(
+        180deg,
+        #050608 0px 3px,
+        #181b22 3px 6px
+    );
+    opacity: 0.75;
+}
+
+/* Signature Bottom-Left & Bottom-Right HUDs matching the photo */
+.crt-hud-left {
+    position: absolute;
+    left: clamp(22px, 4.2vw, 68px);
+    bottom: clamp(20px, 4.5vh, 52px);
+    z-index: 6;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.crt-time {
+    font-family: 'Syne', 'Share Tech Mono', sans-serif;
+    font-weight: 700;
+    font-size: clamp(13px, 1.3vw, 18px);
+    color: #ff4b6e;
+    text-shadow: 0 0 10px rgba(255, 75, 110, 0.7);
+    line-height: 1;
+}
+
+.crt-dots {
+    color: rgba(255, 255, 255, 0.65);
+    letter-spacing: 3px;
+    font-size: 13px;
+    line-height: 0.9;
+}
+
+.crt-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: clamp(32px, 5.5vh, 62px);
+}
+.crt-bars span {
+    width: 3px;
+    min-height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #ffffff 0%, #ffd6e0 65%, #ff5c8a 100%);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+    transition: height 0.06s linear;
+}
+
+.crt-hud-right {
+    position: absolute;
+    right: clamp(24px, 4.2vw, 68px);
+    bottom: clamp(20px, 4.5vh, 52px);
+    z-index: 6;
+    text-align: left;
+    font-family: 'Syne', 'Share Tech Mono', sans-serif;
+    line-height: 1.28;
+}
+.crt-meta-artist {
+    font-size: clamp(13px, 1.25vw, 17px);
+    font-weight: 700;
+    color: #ff4b6e;
+    text-shadow: 0 0 10px rgba(255, 75, 110, 0.55);
+}
+.crt-meta-title {
+    font-size: clamp(13px, 1.25vw, 17px);
+    font-weight: 700;
+    color: #ff4b6e;
+    text-shadow: 0 0 10px rgba(255, 75, 110, 0.55);
+}
+
+/* ==========================================================================
+   11. STARLIGHT CONSTELLATION
+   ========================================================================== */
+.tpl-const-scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at 50% 42%, #0a102e 0%, #050718 55%, #02030c 100%);
+    overflow: hidden;
+}
+
+.const-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.const-edge {
+    stroke-linecap: round;
+    fill: none;
+    transition: opacity 0.45s ease;
+}
+.const-edge.past {
+    stroke: rgba(147, 197, 253, 0.24);
+    stroke-width: 1.5;
+}
+.const-edge.active {
+    stroke: url(#constBeamGrad);
+    stroke-width: 2.5;
+    filter: drop-shadow(0 0 8px rgba(125, 211, 252, 0.75));
+}
+.const-edge.future {
+    stroke: rgba(165, 180, 252, 0.18);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 7;
+}
+
+.const-pulse-ring {
+    fill: none;
+    stroke: rgba(165, 180, 252, 0.7);
+    stroke-width: 1.4;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: constStarPulse 2.2s ease-out infinite;
+}
+@keyframes constStarPulse {
+    0% { transform: scale(0.5); opacity: 0.9; }
+    100% { transform: scale(1.9); opacity: 0; }
+}
+
+.const-svg-word {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    pointer-events: none;
+}
+.const-svg-word.past { fill: rgba(147, 197, 253, 0.34); }
+.const-svg-word.next { fill: rgba(224, 231, 255, 0.56); }
+.const-svg-word.future { fill: rgba(165, 180, 252, 0.28); }
+
+.const-lyric-anchor {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+    transform: translate(22px, -50%);
+    transition:
+        left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.const-lyric-anchor.flip-left {
+    transform: translate(calc(-100% - 22px), -50%);
+    text-align: right;
+}
+.const-lyric-anchor.flip-up {
+    transform: translate(22px, -50%);
+}
+.const-lyric-anchor.flip-left.flip-up {
+    transform: translate(calc(-100% - 22px), -50%);
+}
+
+.const-lyric {
+    font-family: 'Syne', 'Playfair Display', sans-serif;
+    font-weight: 800;
+    font-size: clamp(28px, 3.8vw, 54px);
+    line-height: 1.08;
+    white-space: nowrap;
+    color: #ffffff;
+    text-shadow:
+        0 0 14px rgba(191, 219, 254, 0.95),
+        0 0 34px rgba(99, 102, 241, 0.85),
+        0 0 60px rgba(56, 189, 248, 0.45);
+}
+
+.const-lyric.word-pop {
+    animation: constWordPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes constWordPop {
+    0% { opacity: 0.25; transform: scale(0.84); filter: blur(3px); }
+    100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+.const-hud-left {
+    position: absolute;
+    left: clamp(24px, 4vw, 60px);
+    bottom: clamp(22px, 4.5vh, 48px);
+    z-index: 4;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+.const-time {
+    font-size: 16px;
+    color: #93c5fd;
+    text-shadow: 0 0 10px rgba(147, 197, 253, 0.6);
+}
+.const-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 36px;
+}
+.const-bars span {
+    width: 3px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #fde68a 0%, #93c5fd 60%, #6366f1 100%);
+    box-shadow: 0 0 8px rgba(147, 197, 253, 0.65);
+    transition: height 0.06s linear;
+}
+
+.const-hud-right {
+    position: absolute;
+    right: clamp(24px, 4vw, 60px);
+    bottom: clamp(22px, 4.5vh, 48px);
+    z-index: 4;
+    text-align: right;
+}
+.const-artist { font-size: 13px; color: #a5b4fc; letter-spacing: 0.06em; }
+.const-title { font-size: 16px; font-weight: 700; color: #f8fafc; }
+
+/* ==========================================================================
+   12. BRIAR & ROSE (Solid Album Backdrop + Animated Roses & Briars on Text)
+   ========================================================================== */
+.tpl-rose-scene {
+    --rose-bg: #7a1120;
+    --rose-ink: #fff6ed;
+    --rose-muted: rgba(255, 232, 220, 0.72);
+    --rose-bar-accent: #fda4af;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--rose-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: background 0.35s ease;
+}
+
+.rose-lyric-stage {
+    position: relative;
+    z-index: 2;
+    max-width: min(820px, 84vw);
+    text-align: center;
+    padding: 20px;
+}
+
+.rose-lyric {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(34px, 5vw, 72px);
+    line-height: 1.2;
+    color: #fff6ed;
+    text-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+    letter-spacing: 0.01em;
+}
+
+.rose-next {
+    margin-top: 18px;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(16px, 1.8vw, 24px);
+    color: rgba(255, 246, 237, 0.45);
+}
+
+.rose-next-float {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(58px, 10vh, 96px);
+    transform: translateX(-50%);
+    z-index: 4;
+    max-width: min(760px, 80vw);
+    text-align: center;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(15px, 1.6vw, 21px);
+    color: rgba(255, 248, 242, 0.5);
+    pointer-events: none;
+}
+
+.rose-botanical-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.rose-hud-left {
+    position: absolute;
+    left: clamp(24px, 4vw, 60px);
+    bottom: clamp(22px, 4.5vh, 48px);
+    z-index: 4;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+.rose-time {
+    font-size: 16px;
+    color: var(--rose-muted);
+    transition: color 0.35s ease;
+}
+.rose-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 34px;
+}
+.rose-bars span {
+    width: 3px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--rose-ink) 0%, var(--rose-bar-accent) 100%);
+    transition: height 0.06s linear;
+}
+
+.rose-hud-right {
+    position: absolute;
+    right: clamp(24px, 4vw, 60px);
+    bottom: clamp(22px, 4.5vh, 48px);
+    z-index: 4;
+    text-align: right;
+}
+.rose-artist { font-size: 13px; color: var(--rose-muted); letter-spacing: 0.05em; transition: color 0.35s ease; }
+.rose-title { font-size: 16px; font-weight: 700; color: var(--rose-ink); transition: color 0.35s ease; }
+
+/* ==========================================================================
+   13. KINETIC POP (MARINA "Oh No!" / Alight Motion Style)
+   ========================================================================== */
+.tpl-kinetic-scene {
+    --kin-bg: #F6EAD2;
+    --kin-sec: #D5D262;
+    --kin-acc: #F26D99;
+    --kin-ink: #3B2E2A;
+    --kin-flip: 1;
+    --kin-tilt: 0deg;
+
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: var(--kin-bg);
+    color: var(--kin-ink);
+    overflow: hidden;
+    transition: background-color 0.65s ease, filter 0.65s ease;
+}
+
+.kin-camera {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+}
+
+.kin-shapes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.kin-circle {
+    position: absolute;
+    width: clamp(90px, 12vw, 170px);
+    height: clamp(90px, 12vw, 170px);
+    border-radius: 50%;
+    transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.65s ease, border-color 0.65s ease;
+}
+.kin-circle.c1 { background: var(--kin-acc); right: 11%; top: 18%; }
+.kin-circle.c2 { background: var(--kin-sec); right: 11%; top: 34%; }
+.kin-circle.c3 {
+    border: 2.5px solid var(--kin-acc);
+    background: transparent;
+    right: 11%;
+    top: 50%;
+}
+
+/* Loop generation layout variations */
+.kin-shapes[data-layout="1"] .c1 { right: auto; left: 10%; top: 20%; }
+.kin-shapes[data-layout="1"] .c2 { right: auto; left: 14%; top: 36%; }
+.kin-shapes[data-layout="1"] .c3 { right: auto; left: 10%; top: 52%; }
+
+.kin-shapes[data-layout="2"] .c1 { right: 20%; top: 12%; }
+.kin-shapes[data-layout="2"] .c2 { right: 12%; top: 12%; }
+.kin-shapes[data-layout="2"] .c3 { right: 28%; top: 12%; }
+
+.kin-shapes[data-layout="3"] .c1 { right: auto; left: 16%; top: 62%; }
+.kin-shapes[data-layout="3"] .c2 { right: 14%; top: 16%; }
+.kin-shapes[data-layout="3"] .c3 { right: 18%; top: 62%; }
+
+.kin-rule {
+    position: absolute;
+    height: 5px;
+    border-radius: 3px;
+    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.65s ease;
+}
+.kin-rule.r1 { width: 32vw; background: var(--kin-acc); left: 26%; bottom: 26%; }
+.kin-rule.r2 { width: 24vw; height: 9px; background: var(--kin-sec); right: 22%; bottom: 21%; }
+
+.kin-shapes[data-layout="1"] .r1 { left: 22%; top: 23%; bottom: auto; }
+.kin-shapes[data-layout="1"] .r2 { right: 20%; top: 27%; bottom: auto; }
+.kin-shapes[data-layout="2"] .r1 { left: 14%; bottom: 24%; }
+.kin-shapes[data-layout="2"] .r2 { left: 18%; bottom: 19%; right: auto; }
+
+.kin-shapes.shapes-kick .kin-circle { animation: kinShapePop 0.34s cubic-bezier(0.2, 1.4, 0.35, 1); }
+.kin-shapes.shapes-kick .kin-rule { animation: kinRuleSweep 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes kinShapePop {
+    0% { transform: scale(0.78); }
+    60% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+@keyframes kinRuleSweep {
+    0% { transform: scaleX(0.35); opacity: 0.4; }
+    100% { transform: scaleX(1); opacity: 1; }
+}
+
+.kin-echo-word {
+    position: absolute;
+    z-index: 1;
+    font-family: 'Abril Fatface', 'Playfair Display', Georgia, serif;
+    font-size: clamp(100px, 21vw, 290px);
+    line-height: 0.9;
+    color: var(--kin-sec);
+    opacity: 0.72;
+    pointer-events: none;
+    white-space: nowrap;
+    transform: translate(-6%, -12%) rotate(calc(-4deg * var(--kin-flip)));
+    transition: color 0.65s ease;
+}
+.kin-echo-word.echo-kick {
+    animation: kinEchoSlide 0.38s cubic-bezier(0.18, 1.25, 0.32, 1) forwards;
+}
+@keyframes kinEchoSlide {
+    0% { opacity: 0.15; transform: translate(calc(-18% * var(--kin-flip)), -18%) scale(0.84) rotate(calc(-10deg * var(--kin-flip))); }
+    100% { opacity: 0.72; transform: translate(-6%, -12%) scale(1) rotate(calc(-4deg * var(--kin-flip))); }
+}
+
+.kin-word-stage {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    padding: 0 6vw;
+}
+
+.kin-active-word {
+    font-family: 'Abril Fatface', 'Playfair Display', Georgia, serif;
+    font-size: clamp(54px, 10vw, 150px);
+    line-height: 1.02;
+    color: var(--kin-acc);
+    letter-spacing: -0.02em;
+    text-shadow: 0 6px 0 rgba(0, 0, 0, 0.08);
+    transition: color 0.65s ease;
+}
+
+.kin-sub-phrase {
+    position: absolute;
+    bottom: 11%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(14px, 1.5vw, 20px);
+    color: var(--kin-ink);
+    opacity: 0.65;
+    max-width: 72vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 6 Alight-Motion Kinetic Choreography Moves (mutated by --kin-flip & --kin-tilt) */
+.move-whip-right { animation: kinWhipRight 0.34s cubic-bezier(0.16, 1.32, 0.3, 1) forwards; }
+.move-drop-tilt { animation: kinDropTilt 0.36s cubic-bezier(0.18, 1.35, 0.32, 1) forwards; }
+.move-elastic-pop { animation: kinElasticPop 0.38s cubic-bezier(0.2, 1.45, 0.35, 1) forwards; }
+.move-slide-up-skew { animation: kinSlideUpSkew 0.34s cubic-bezier(0.16, 1.28, 0.3, 1) forwards; }
+.move-swing-left { animation: kinSwingLeft 0.36s cubic-bezier(0.18, 1.3, 0.32, 1) forwards; }
+.move-zoom-twist { animation: kinZoomTwist 0.36s cubic-bezier(0.16, 1.35, 0.32, 1) forwards; }
+
+@keyframes kinWhipRight {
+    0% { opacity: 0; transform: translateX(calc(-45vw * var(--kin-flip))) scaleX(1.35) skewX(calc(24deg * var(--kin-flip))); }
+    100% { opacity: 1; transform: translateX(0) scaleX(1) rotate(var(--kin-tilt)); }
+}
+@keyframes kinDropTilt {
+    0% { opacity: 0; transform: translateY(-28vh) scale(1.28) rotate(calc(-18deg * var(--kin-flip))); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(var(--kin-tilt)); }
+}
+@keyframes kinElasticPop {
+    0% { opacity: 0; transform: scale(0.25) rotate(calc(16deg * var(--kin-flip))); }
+    65% { opacity: 1; transform: scale(1.12) rotate(calc(-3deg * var(--kin-flip))); }
+    100% { opacity: 1; transform: scale(1) rotate(var(--kin-tilt)); }
+}
+@keyframes kinSlideUpSkew {
+    0% { opacity: 0; transform: translateY(24vh) skewY(calc(12deg * var(--kin-flip))) scale(0.9); }
+    100% { opacity: 1; transform: translateY(0) skewY(0deg) rotate(var(--kin-tilt)); }
+}
+@keyframes kinSwingLeft {
+    0% { opacity: 0; transform: translateX(calc(42vw * var(--kin-flip))) rotate(calc(22deg * var(--kin-flip))); }
+    100% { opacity: 1; transform: translateX(0) rotate(var(--kin-tilt)); }
+}
+@keyframes kinZoomTwist {
+    0% { opacity: 0; transform: scale(2.2) rotate(calc(-24deg * var(--kin-flip))); filter: blur(6px); }
+    100% { opacity: 1; transform: scale(1) rotate(var(--kin-tilt)); filter: blur(0); }
+}
+
+.kin-hud-left {
+    position: absolute;
+    left: clamp(24px, 4vw, 60px);
+    bottom: clamp(22px, 4.5vh, 48px);
+    z-index: 4;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+.kin-time { font-size: 16px; font-weight: 700; color: var(--kin-acc); }
+.kin-bars { display: flex; align-items: flex-end; gap: 3px; height: 34px; }
+.kin-bars span { width: 3.5px; border-radius: 3px; background: var(--kin-acc); transition: height 0.06s linear; }
+
+.kin-hud-right {
+    position: absolute;
+    right: clamp(24px, 4vw, 60px);
+    bottom: clamp(22px, 4.5vh, 48px);
+    z-index: 4;
+    text-align: right;
+}
+.kin-artist { font-size: 13px; color: var(--kin-ink); opacity: 0.72; }
+.kin-title { font-size: 16px; font-weight: 700; color: var(--kin-acc); }
+
+/* ==========================================================================
+   14. FISHEYE 3D CAMERA ZOOM
+   ========================================================================== */
+.tpl-fisheye-scene {
+    --fish-accent: #38bdf8;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #03040a;
+    overflow: hidden;
+}
+
+.fisheye-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.fisheye-hud-left {
+    position: absolute;
+    left: clamp(24px, 4vw, 60px);
+    bottom: clamp(22px, 4.5vh, 48px);
+    z-index: 4;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+.fisheye-time {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 16px;
+    color: rgba(226, 238, 255, 0.88);
+}
+.fisheye-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 34px;
+}
+.fisheye-bars span {
+    width: 3px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--fish-accent) 100%);
+    transition: height 0.06s linear;
+}
+
+.fisheye-hud-right {
+    position: absolute;
+    right: clamp(24px, 4vw, 60px);
+    bottom: clamp(22px, 4.5vh, 48px);
+    z-index: 4;
+    text-align: right;
+}
+.fisheye-artist {
+    font-size: 13px;
+    color: rgba(210, 225, 255, 0.72);
+    letter-spacing: 0.05em;
+}
+.fisheye-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+@media (max-width: 720px) {
+    .cass-lower-bay { grid-template-columns: 1fr; }
+    .tpl-vinyl-scene { flex-direction: column; }
+    .crt-control-panel { width: 72px; }
+}
