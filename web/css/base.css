@@ -83,6 +83,11 @@ body.tpl-kinetic #fx-overlay { opacity: 0.12; }
 body.tpl-kinetic .liquid-glass {
     background: linear-gradient(145deg, rgba(28, 22, 20, 0.72) 0%, rgba(18, 15, 14, 0.54) 100%);
 }
+body.tpl-newsprint #fx-overlay { opacity: 0.14; }
+body.tpl-newsprint #edge-glow-canvas { opacity: 0.08; mix-blend-mode: multiply; }
+body.tpl-newsprint .liquid-glass {
+    background: linear-gradient(145deg, rgba(26, 24, 21, 0.78) 0%, rgba(18, 16, 14, 0.62) 100%);
+}
 body.fx-subtle #edge-glow-canvas { opacity: 0.46; }
 body.fx-clean #edge-glow-canvas { opacity: 0; }
 
@@ -511,6 +516,9 @@ body.fx-clean #edge-glow-canvas { opacity: 0; }
 
 /* 14. Fisheye 3D */
 .mp-fisheye { display: block; width: 100%; height: 100%; }
+
+/* 15. Newsprint Match-Cut */
+.mp-newsprint { display: block; width: 100%; height: 100%; }
 
 /* --- Modals --- */
 .modal-backdrop {

@@ -810,6 +810,279 @@
     color: #f8fafc;
 }
 
+/* ==========================================================================
+   15. NEWSPRINT MATCH-CUT (1-WORD HIGHLIGHTER TRANSITION)
+   ========================================================================== */
+.tpl-newsprint-scene {
+    --np-paper: #efece0;
+    --np-ink: #1a1916;
+    --np-mark: #f7ee4c;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--np-paper);
+    color: var(--np-ink);
+    font-family: 'Georgia', 'Times New Roman', 'Playfair Display', serif;
+    font-weight: 400;
+    transition: background-color 0.08s linear;
+}
+
+.np-paper-lighting {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background:
+        radial-gradient(ellipse 76% 52% at 50% 49%, rgba(252, 250, 243, 0.56) 0%, rgba(236, 231, 216, 0.25) 64%, rgba(196, 189, 170, 0.64) 100%);
+}
+
+.np-paper-grain {
+    position: absolute;
+    inset: -4%;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0.065;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+}
+
+.np-camera {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+}
+
+.np-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.np-anchor {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+}
+
+.np-paper {
+    width: min(104vw, 1340px);
+    padding: 0 3vw;
+    text-align: left;
+    will-change: transform, opacity;
+}
+
+.np-paper.np-cut-snap {
+    animation: npMatchCutSnap 0.13s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes npMatchCutSnap {
+    0% { opacity: 0.86; transform: scale(1.022); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+.np-clip-column,
+.np-clip-headline,
+.np-clip-pullquote,
+.np-clip-edition {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.np-line {
+    white-space: nowrap;
+    font-family: 'Georgia', 'Times New Roman', 'Playfair Display', serif;
+    font-weight: 400;
+    letter-spacing: -0.012em;
+    color: var(--np-ink);
+    transform-origin: left center;
+}
+
+/* Dense Macro Newspaper Column (primary match-cut layout) */
+.np-clip-column .np-line {
+    font-size: clamp(30px, 4.3vw, 66px);
+    line-height: 1.38;
+}
+
+/* Bold Headline + Byline Layout */
+.np-clip-headline .np-line {
+    font-size: clamp(28px, 3.8vw, 56px);
+    line-height: 1.38;
+}
+.np-clip-headline .np-line.is-headline {
+    font-size: clamp(38px, 5.2vw, 78px);
+    line-height: 1.22;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+.np-clip-headline .np-byline {
+    margin: 0.38em 0 0.55em;
+    font-family: 'Georgia', 'Times New Roman', 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(16px, 1.85vw, 25px);
+    line-height: 1.35;
+    color: rgba(32, 29, 25, 0.82);
+}
+
+/* Large Literary Pull-Quote Layout */
+.np-clip-pullquote .np-line {
+    font-size: clamp(30px, 4.1vw, 62px);
+    line-height: 1.36;
+}
+.np-clip-pullquote .np-line.is-quote {
+    font-size: clamp(34px, 4.6vw, 70px);
+    line-height: 1.28;
+    font-weight: 400;
+}
+
+/* Newspaper Edition Masthead + Lead */
+.np-clip-edition .np-masthead {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'Share Tech Mono', Arial, sans-serif;
+    font-size: clamp(11px, 1.1vw, 14px);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(32, 29, 25, 0.56);
+    margin-bottom: 10px;
+}
+.np-clip-edition .np-line {
+    font-size: clamp(28px, 3.8vw, 56px);
+    line-height: 1.36;
+}
+.np-clip-edition .np-line.is-lead {
+    font-size: clamp(36px, 5.0vw, 74px);
+    line-height: 1.24;
+    font-weight: 600;
+}
+.np-clip-edition .np-dateline {
+    margin: 0.35em 0 0.5em;
+    font-style: italic;
+    font-size: clamp(15px, 1.7vw, 22px);
+    color: rgba(32, 29, 25, 0.76);
+}
+
+.np-rule {
+    width: min(76vw, 820px);
+    height: 1.5px;
+    background: rgba(28, 26, 22, 0.65);
+    margin: 0.34em 0 0.42em;
+}
+.np-rule.subtle {
+    height: 1px;
+    background: rgba(28, 26, 22, 0.26);
+    margin: 0.22em 0 0.28em;
+}
+
+/* Progressive Macro Tilt-Shift Depth of Field */
+.np-blur-0 { filter: blur(0px); opacity: 1; }
+.np-blur-1 { filter: blur(1.25px); opacity: 0.88; }
+.np-blur-2 { filter: blur(3.0px); opacity: 0.72; }
+.np-blur-3 { filter: blur(5.4px); opacity: 0.56; }
+.np-blur-4 { filter: blur(8.2px); opacity: 0.42; }
+
+/* Highlighter Marker Swatch (Flat bright yellow ink soaked into newsprint) */
+.np-mark {
+    display: inline-block;
+    position: relative;
+    color: #151411;
+    font-weight: inherit;
+    background: linear-gradient(
+        180deg,
+        rgba(248, 238, 72, 0.22) 0%,
+        rgba(247, 238, 68, 0.96) 9%,
+        rgba(246, 235, 58, 0.98) 89%,
+        rgba(248, 238, 72, 0.24) 100%
+    );
+    padding: 0.01em 0.16em 0.03em;
+    margin: 0 0.02em;
+    border-radius: 1.5px;
+    box-shadow: 0 0 1px rgba(246, 235, 58, 0.55);
+}
+
+/* Top & Bottom Soft Optical Lens Veil */
+.np-lens-veil {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    background: linear-gradient(
+        180deg,
+        rgba(232, 227, 214, 0.38) 0%,
+        rgba(232, 227, 214, 0.12) 18%,
+        rgba(232, 227, 214, 0) 34%,
+        rgba(232, 227, 214, 0) 66%,
+        rgba(232, 227, 214, 0.12) 82%,
+        rgba(232, 227, 214, 0.40) 100%
+    );
+}
+
+/* Minimal Charcoal Newsprint HUD */
+.np-hud-left {
+    position: absolute;
+    left: clamp(24px, 4vw, 60px);
+    bottom: clamp(22px, 4.5vh, 48px);
+    z-index: 5;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+.np-time {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: rgba(26, 25, 22, 0.84);
+}
+.np-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 30px;
+}
+.np-bars span {
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #e5d832 0%, #262420 55%);
+    opacity: 0.82;
+    transition: height 0.06s linear;
+}
+
+.np-hud-right {
+    position: absolute;
+    right: clamp(24px, 4vw, 60px);
+    bottom: clamp(22px, 4.5vh, 48px);
+    z-index: 5;
+    text-align: right;
+}
+.np-artist {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(26, 25, 22, 0.66);
+}
+.np-title {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: rgba(26, 25, 22, 0.9);
+}
+
 @media (max-width: 720px) {
     .cass-lower-bay { grid-template-columns: 1fr; }
     .tpl-vinyl-scene { flex-direction: column; }
