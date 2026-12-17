@@ -164,6 +164,7 @@
         activeTemplate = found;
         localStorage.setItem('lyrictv.template', found.id);
         document.body.classList.toggle('tpl-kinetic', found.id === 'kinetic-pop');
+        document.body.classList.toggle('tpl-newsprint', found.id === 'newsprint-cut');
         tplRoot.classList.remove('tpl-swap');
         void tplRoot.offsetWidth;
         tplRoot.classList.add('tpl-swap');

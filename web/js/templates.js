@@ -640,6 +640,232 @@
                 e.title.textContent = ctx.title || 'No Song Playing';
                 updateBarList(e.bars, ctx.spectrum, 16, v => Math.max(10, Math.round(v * 100)));
             }
+        },
+
+        {
+            id: 'newsprint-cut',
+            name: 'Newsprint Match-Cut',
+            shortName: 'Newsprint',
+            hotkey: '6',
+            accent: '#f7ee4c',
+            description: 'Macro newsprint match-cut montage with tilt-shift lens blur and 1-word yellow highlighter lyrics',
+            build(root) {
+                root.innerHTML = `
+                <div class="tpl-newsprint-scene" data-role="scene">
+                    <div class="np-paper-lighting"></div>
+                    <div class="np-camera" data-role="camera">
+                        <div class="np-stage" data-role="stage">
+                            <div class="np-anchor" data-role="anchor">
+                                <div class="np-paper" data-role="paper"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="np-lens-veil"></div>
+                    <div class="np-paper-grain"></div>
+
+                    <div class="np-hud-left">
+                        <span class="np-time" data-role="time">00:00</span>
+                        <div class="np-bars" data-role="bars">${'<span></span>'.repeat(16)}</div>
+                    </div>
+                    <div class="np-hud-right">
+                        <div class="np-artist" data-role="artist">Author Name</div>
+                        <div class="np-title" data-role="title">Song Name</div>
+                    </div>
+                </div>`;
+                this._els = {
+                    scene: root.querySelector('[data-role="scene"]'),
+                    camera: root.querySelector('[data-role="camera"]'),
+                    stage: root.querySelector('[data-role="stage"]'),
+                    anchor: root.querySelector('[data-role="anchor"]'),
+                    paper: root.querySelector('[data-role="paper"]'),
+                    time: root.querySelector('[data-role="time"]'),
+                    artist: root.querySelector('[data-role="artist"]'),
+                    title: root.querySelector('[data-role="title"]'),
+                    bars: Array.from(root.querySelectorAll('[data-role="bars"] span'))
+                };
+                this._lastWordIdx = -999;
+                this._lastSongKey = '';
+                this._lastW = 0;
+                this._lastH = 0;
+                this._cutCount = 0;
+                this._curJitterX = 0;
+                this._curJitterY = 0;
+                this._paperTones = ['#efece0', '#ebe7d8', '#f2efe4', '#e8e3d5'];
+                this._layouts = ['column', 'headline', 'column', 'pullquote', 'column', 'edition'];
+                this._fillerPool = [
+                    'captured something unusual near the corner',
+                    'were reviewing it slowly. Another clerk',
+                    'been leaving at speed. It seemed clear',
+                    'turns out the license had expired back',
+                    'in 2019. Witnesses disagreed on almost',
+                    'people clapped. Several checked their',
+                    'checked their phones. She waited beside',
+                    'appeal. The other thing is nobody knew',
+                    'appealed. An audit was requested before',
+                    'according to records filed late Tuesday',
+                    'nobody noticed until after midnight when',
+                    'reporters gathered outside the main hall',
+                    'along the avenue before first light hit',
+                    'sources close to the desk confirmed that',
+                    'printed in the early morning column near',
+                    'pages turned quietly across the archive'
+                ];
+                this._columnAnchors = [
+                    ['basically', 'everything around the'],
+                    ['witnesses heard', 'before walking out'],
+                    ['found near', 'at the bottom of'],
+                    ['whispered', 'across the crowded room'],
+                    ['actually', 'every single time it'],
+                    ['remember', 'without saying a word'],
+                    ['repeating', 'through the static line'],
+                    ['suddenly', 'became the whole story']
+                ];
+                this._headlineAnchors = [
+                    ['Report:', 'was', 'the plan all along', 'Our correspondent stood outside the hall for two hours'],
+                    ['“Just', ',” said', 'the witness outside', 'Filed From A Quiet Street Corner • Late Edition'],
+                    ['Why', 'changed', 'the evening record', 'From Our Embedded Night-Desk Correspondent'],
+                    ['After', 'faded', 'from the front page', 'Notes gathered from the municipal press archive'],
+                    ['Inside', 'tonight:', 'what nobody printed', 'Special Report • Metropolitan Morning Press']
+                ];
+                this._quoteAnchors = [
+                    ['“Officials confirmed', 'before the lights', 'went down across', 'the whole avenue.”'],
+                    ['“The building has', 'written across', 'the front wall for', 'years without note.”'],
+                    ['“Nobody expected', 'to echo through', 'the quiet hall so', 'clearly at midnight.”'],
+                    ['“Every witness heard', 'right as the rain', 'started against the', 'tall glass windows.”']
+                ];
+                this._editionAnchors = [
+                    ['VICE CITY VOICE', 'VOL. IV • NO. 19', 'Late desk notes', 'held the key', 'Filed From Embedded Staff'],
+                    ['THE DAILY CHRONICLE', 'CITY EDITION', 'Morning column:', 'echoed downtown', 'From Our Evening Bureau'],
+                    ['METROPOLITAN PRESS', 'FINAL PRINT', 'Witnesses said', 'came without warning', 'Special Archive Dispatch'],
+                    ['LATE EVENING GAZETTE', 'PAGE A4', 'Archive prints', 'remained underlined', 'Compiled By Night Editors']
+                ];
+            },
+            _centerMark() {
+                const e = this._els;
+                const mark = e.paper.querySelector('[data-role="mark"]');
+                if (!mark || !e.stage || !e.anchor) return;
+                e.anchor.style.transform = 'translate3d(0px, 0px, 0px)';
+                void e.anchor.offsetWidth;
+                const sRect = e.stage.getBoundingClientRect();
+                const mRect = mark.getBoundingClientRect();
+                const dx = (sRect.left + sRect.width * 0.5) - (mRect.left + mRect.width * 0.5) + this._curJitterX;
+                const dy = (sRect.top + sRect.height * 0.49) - (mRect.top + mRect.height * 0.5) + this._curJitterY;
+                e.anchor.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+            },
+            _renderCut(wordText, step) {
+                const e = this._els;
+                const safeWord = escapeHtml(wordText || '♪');
+                const markHtml = `<mark class="np-mark" data-role="mark">${safeWord}</mark>`;
+                const layout = this._layouts[step % this._layouts.length];
+                const fp = this._fillerPool;
+                const f = (offset) => escapeHtml(fp[(step * 3 + offset) % fp.length]);
+
+                const tone = this._paperTones[step % this._paperTones.length];
+                e.scene.style.setProperty('--np-paper', tone);
+                e.scene.style.backgroundColor = tone;
+
+                // Subtle handheld match-cut positional variance around center focal band
+                this._curJitterX = (((step * 17) % 5) - 2) * 8;
+                this._curJitterY = (((step * 13) % 3) - 1) * 6;
+
+                let html = '';
+                if (layout === 'column') {
+                    const pair = this._columnAnchors[step % this._columnAnchors.length];
+                    html = `
+                    <div class="np-clip-column">
+                        <div class="np-line np-blur-4">${f(0)}</div>
+                        <div class="np-line np-blur-3">${f(1)}</div>
+                        <div class="np-line np-blur-2">${f(2)}</div>
+                        <div class="np-line np-blur-1">${f(3)}</div>
+                        <div class="np-line np-blur-0">${escapeHtml(pair[0])} ${markHtml} ${escapeHtml(pair[1])}</div>
+                        <div class="np-line np-blur-1">${f(4)}</div>
+                        <div class="np-line np-blur-2">${f(5)}</div>
+                        <div class="np-line np-blur-3">${f(6)}</div>
+                        <div class="np-line np-blur-4">${f(7)}</div>
+                    </div>`;
+                } else if (layout === 'headline') {
+                    const h = this._headlineAnchors[step % this._headlineAnchors.length];
+                    const rightJoin = /^[,.;:!?…”"]/.test(h[1]) ? '' : ' ';
+                    html = `
+                    <div class="np-clip-headline">
+                        <div class="np-line np-blur-3">${f(0)}</div>
+                        <div class="np-line np-blur-2">${f(1)}</div>
+                        <div class="np-rule np-blur-1"></div>
+                        <div class="np-line is-headline np-blur-0">${escapeHtml(h[0])} ${markHtml}${rightJoin}${escapeHtml(h[1])}</div>
+                        <div class="np-line is-headline np-blur-1">${escapeHtml(h[2])}</div>
+                        <div class="np-byline np-blur-2">${escapeHtml(h[3])}</div>
+                        <div class="np-line np-blur-3">${f(2)}</div>
+                        <div class="np-line np-blur-4">${f(3)}</div>
+                    </div>`;
+                } else if (layout === 'pullquote') {
+                    const q = this._quoteAnchors[step % this._quoteAnchors.length];
+                    html = `
+                    <div class="np-clip-pullquote">
+                        <div class="np-line np-blur-3">${f(1)}</div>
+                        <div class="np-line is-quote np-blur-2">${escapeHtml(q[0])}</div>
+                        <div class="np-rule subtle np-blur-1"></div>
+                        <div class="np-line is-quote np-blur-0">${escapeHtml(q[1])} ${markHtml}</div>
+                        <div class="np-line is-quote np-blur-1">${escapeHtml(q[2])}</div>
+                        <div class="np-line is-quote np-blur-2">${escapeHtml(q[3])}</div>
+                        <div class="np-line np-blur-3">${f(4)}</div>
+                    </div>`;
+                } else {
+                    const ed = this._editionAnchors[step % this._editionAnchors.length];
+                    html = `
+                    <div class="np-clip-edition">
+                        <div class="np-line np-blur-3">${f(2)}</div>
+                        <div class="np-masthead np-blur-2"><span>${escapeHtml(ed[0])}</span><span>${escapeHtml(ed[1])}</span></div>
+                        <div class="np-rule np-blur-1"></div>
+                        <div class="np-line is-lead np-blur-0">${escapeHtml(ed[2])} ${markHtml} ${escapeHtml(ed[3])}</div>
+                        <div class="np-dateline np-blur-1">${escapeHtml(ed[4])}</div>
+                        <div class="np-line np-blur-2">${f(5)}</div>
+                        <div class="np-line np-blur-3">${f(6)}</div>
+                    </div>`;
+                }
+
+                e.paper.classList.remove('np-cut-snap');
+                e.paper.innerHTML = html;
+                this._centerMark();
+                void e.paper.offsetWidth;
+                e.paper.classList.add('np-cut-snap');
+            },
+            update(ctx) {
+                ctx.bgCtx.clearRect(0, 0, ctx.bgCanvas.width, ctx.bgCanvas.height);
+                const e = this._els;
+                const ls = ctx.lyricState || {};
+                const wIdx = typeof ls.wordIndex === 'number' ? ls.wordIndex : -1;
+                const wordText = ls.isInstrumental ? '♪' : (ls.activeWord || '♪');
+                const songKey = (ctx.title || '') + '|' + (ctx.artist || '');
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+
+                if (songKey !== this._lastSongKey) {
+                    this._lastSongKey = songKey;
+                    this._lastWordIdx = -999;
+                }
+
+                if (wIdx !== this._lastWordIdx) {
+                    this._lastWordIdx = wIdx;
+                    this._renderCut(wordText, this._cutCount);
+                    this._cutCount++;
+                    this._lastW = vw;
+                    this._lastH = vh;
+                } else if (vw !== this._lastW || vh !== this._lastH) {
+                    this._lastW = vw;
+                    this._lastH = vh;
+                    this._centerMark();
+                }
+
+                // Subtle handheld macro lens micro-drift & beat breathing
+                const camScale = 1 + ctx.peak * 0.014;
+                const camRot = Math.sin(Date.now() * 0.0014) * (0.28 + ctx.peak * 0.35);
+                e.camera.style.transform = `scale(${camScale.toFixed(4)}) rotate(${camRot.toFixed(2)}deg)`;
+
+                e.time.textContent = formatTime(ctx.timeMs);
+                e.artist.textContent = ctx.artist || 'Unknown Artist';
+                e.title.textContent = ctx.title || 'No Song Playing';
+                updateBarList(e.bars, ctx.spectrum, 16, v => Math.max(10, Math.round(v * 100)));
+            }
         }
     ];
 
@@ -705,6 +931,18 @@
                 <rect x="44" y="25" width="40" height="20" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>
                 <rect x="51" y="32" width="26" height="4.5" rx="2" fill="#f8fafc"/>
                 <circle cx="60" cy="35" r="34" fill="none" stroke="#93c5fd" stroke-width="0.8" opacity="0.3"/>
+            </svg>`,
+        'newsprint-cut': `
+            <svg class="mp-newsprint" viewBox="0 0 120 70" aria-hidden="true">
+                <rect width="120" height="70" fill="#efece0"/>
+                <rect x="14" y="10" width="84" height="4" rx="1" fill="#1a1916" opacity="0.2"/>
+                <rect x="10" y="20" width="96" height="4.5" rx="1" fill="#1a1916" opacity="0.45"/>
+                <rect x="44" y="29.5" width="32" height="11" rx="1" fill="#f7ee4c"/>
+                <rect x="12" y="33" width="26" height="4.5" rx="1" fill="#1a1916" opacity="0.85"/>
+                <rect x="47" y="33" width="26" height="4.5" rx="1" fill="#151411"/>
+                <rect x="82" y="33" width="26" height="4.5" rx="1" fill="#1a1916" opacity="0.85"/>
+                <rect x="16" y="45.5" width="88" height="4.5" rx="1" fill="#1a1916" opacity="0.45"/>
+                <rect x="12" y="56" width="80" height="4" rx="1" fill="#1a1916" opacity="0.2"/>
             </svg>`
     };
 
