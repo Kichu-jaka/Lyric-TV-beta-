@@ -52,6 +52,7 @@
     const lblGlowVal = document.getElementById('lbl-glow-val');
     const btnLyricsModal = document.getElementById('btn-lyrics-modal');
     const btnSpotifyModal = document.getElementById('btn-spotify-modal');
+    const btnFavTpl = document.getElementById('btn-fav-tpl');
     const btnFullscreen = document.getElementById('btn-fullscreen');
 
     const lyricsModal = document.getElementById('lyrics-modal');
@@ -97,6 +98,7 @@
     ];
 
     let activeTemplate = templates[0];
+    let favoriteIds = loadFavorites();
     let sourcePref = 'auto'; // 'auto' | 'demo' | 'local'
     let activeSource = 'demo'; // 'live' | 'demo' | 'local'
     let revealIdx = 0;
@@ -159,12 +161,79 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
+    function loadFavorites() {
+        try {
+            const raw = localStorage.getItem('lyrictv.favorites');
+            const parsed = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(parsed)) return [];
+            const validIds = new Set(templates.filter(t => !t.isMeta && t.id !== 'fav-mix').map(t => t.id));
+            return parsed.filter((id, idx) => validIds.has(id) && parsed.indexOf(id) === idx);
+        } catch {
+            return [];
+        }
+    }
+
+    function saveFavorites() {
+        try {
+            localStorage.setItem('lyrictv.favorites', JSON.stringify(favoriteIds));
+        } catch {}
+    }
+
+    function isFavorite(tplId) {
+        return favoriteIds.includes(tplId);
+    }
+
+    function syncBodyThemeClass(visualTplId) {
+        document.body.classList.toggle('tpl-kinetic', visualTplId === 'kinetic-pop');
+        document.body.classList.toggle('tpl-newsprint', visualTplId === 'newsprint-cut');
+    }
+
+    function syncFavoritesUI() {
+        document.querySelectorAll('.tpl-fav-btn').forEach(star => {
+            const fav = isFavorite(star.dataset.id);
+            star.classList.toggle('is-fav', fav);
+            star.innerHTML = fav ? '&#9733;' : '&#9734;';
+            star.setAttribute('aria-pressed', fav ? 'true' : 'false');
+            star.title = fav ? 'Remove from Favorites' : 'Add to Favorites';
+        });
+        const mixBadge = document.querySelector('[data-role="favmix-count"]');
+        if (mixBadge) {
+            mixBadge.textContent = favoriteIds.length > 0 ? `★ ${favoriteIds.length}` : 'ALL';
+        }
+        if (btnFavTpl) {
+            if (activeTemplate && activeTemplate.id === 'fav-mix') {
+                btnFavTpl.classList.toggle('is-fav', favoriteIds.length > 0);
+                btnFavTpl.innerHTML = `&#9733; Mix (${favoriteIds.length > 0 ? favoriteIds.length : 'All'})`;
+                btnFavTpl.title = 'Open Template Gallery to star/unstar favourites';
+            } else {
+                const fav = activeTemplate ? isFavorite(activeTemplate.id) : false;
+                btnFavTpl.classList.toggle('is-fav', fav);
+                btnFavTpl.innerHTML = fav ? '&#9733; Fav' : '&#9734; Fav';
+                btnFavTpl.title = fav ? 'Remove current template from Favorites' : 'Add current template to Favorites';
+            }
+        }
+    }
+
+    function toggleFavorite(tplId) {
+        const tpl = templates.find(t => t.id === tplId);
+        if (!tpl || tpl.isMeta || tpl.id === 'fav-mix') return;
+        if (isFavorite(tplId)) {
+            favoriteIds = favoriteIds.filter(id => id !== tplId);
+        } else {
+            favoriteIds = [...favoriteIds, tplId];
+        }
+        saveFavorites();
+        syncFavoritesUI();
+    }
+
     function selectTemplate(tplId) {
         const found = templates.find(t => t.id === tplId) || templates[0];
+        if (activeTemplate && activeTemplate !== found && typeof activeTemplate.destroy === 'function') {
+            activeTemplate.destroy();
+        }
         activeTemplate = found;
         localStorage.setItem('lyrictv.template', found.id);
-        document.body.classList.toggle('tpl-kinetic', found.id === 'kinetic-pop');
-        document.body.classList.toggle('tpl-newsprint', found.id === 'newsprint-cut');
+        syncBodyThemeClass(found.id);
         tplRoot.classList.remove('tpl-swap');
         void tplRoot.offsetWidth;
         tplRoot.classList.add('tpl-swap');
@@ -172,6 +241,7 @@
         document.querySelectorAll('.tpl-preview-card').forEach(ch => {
             ch.classList.toggle('active', ch.dataset.id === found.id);
         });
+        syncFavoritesUI();
     }
 
     function buildTemplateStrip() {
@@ -185,9 +255,35 @@
             btn.style.animationDelay = (i * 28) + 'ms';
             btn.setAttribute('aria-label', tpl.name);
             btn.innerHTML = previews[tpl.id] || '';
+            if (!tpl.isMeta && tpl.id !== 'fav-mix') {
+                const star = document.createElement('span');
+                star.className = 'tpl-fav-btn';
+                star.dataset.id = tpl.id;
+                star.setAttribute('role', 'button');
+                star.setAttribute('tabindex', '0');
+                star.innerHTML = '&#9734;';
+                star.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleFavorite(tpl.id);
+                });
+                star.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleFavorite(tpl.id);
+                    }
+                });
+                btn.appendChild(star);
+            } else if (tpl.id === 'fav-mix') {
+                const count = document.createElement('span');
+                count.className = 'tpl-favmix-count';
+                count.dataset.role = 'favmix-count';
+                btn.appendChild(count);
+            }
             btn.addEventListener('click', () => selectTemplate(tpl.id));
             tplStrip.appendChild(btn);
         });
+        syncFavoritesUI();
     }
 
     // --- Offset Storage ---
@@ -586,6 +682,16 @@
         const isFs = !!document.fullscreenElement;
         btnFullscreen.classList.toggle('active', isFs);
         btnFullscreen.innerHTML = isFs ? '&#x2715; Exit Fullscreen' : '&#x26F6; Fullscreen';
+    }
+
+    if (btnFavTpl) {
+        btnFavTpl.addEventListener('click', () => {
+            if (activeTemplate && activeTemplate.id === 'fav-mix') {
+                setLeftOpen(true);
+            } else if (activeTemplate) {
+                toggleFavorite(activeTemplate.id);
+            }
+        });
     }
 
     btnFullscreen.addEventListener('click', toggleFullscreen);
@@ -1037,6 +1143,8 @@
             peak: snap.peak,
             artworkUrl,
             palette: edgeGlow.getPalette(),
+            favoriteIds: favoriteIds.slice(),
+            onSubTemplateChange: (subId) => syncBodyThemeClass(subId),
             bgCanvas,
             bgCtx
         });

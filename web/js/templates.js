@@ -639,6 +639,12 @@
                 e.artist.textContent = ctx.artist || 'Unknown Artist';
                 e.title.textContent = ctx.title || 'No Song Playing';
                 updateBarList(e.bars, ctx.spectrum, 16, v => Math.max(10, Math.round(v * 100)));
+            },
+            destroy() {
+                if (this._renderer) {
+                    this._renderer.destroy();
+                    this._renderer = null;
+                }
             }
         },
 
@@ -866,6 +872,143 @@
                 e.title.textContent = ctx.title || 'No Song Playing';
                 updateBarList(e.bars, ctx.spectrum, 16, v => Math.max(10, Math.round(v * 100)));
             }
+        },
+
+        {
+            id: 'fav-mix',
+            name: 'Favourite Mix',
+            shortName: 'Fav Mix',
+            hotkey: '7',
+            accent: '#fbbf24',
+            isMeta: true,
+            description: 'Automatically cycles smoothly through your favourite templates every ~10s aligned to beats and lyric lines',
+            build(root) {
+                root.innerHTML = `
+                <div class="tpl-favmix-scene" data-role="scene">
+                    <div class="favmix-stage" data-role="stage"></div>
+                    <button type="button" class="favmix-pill" data-role="pill" title="Click to switch to next favourite template now">
+                        <span class="favmix-pill-text">
+                            <span class="favmix-star">&#9733;</span>
+                            <span data-role="label">FAV MIX</span>
+                        </span>
+                        <span class="favmix-progress-track"><span class="favmix-progress-fill" data-role="progress"></span></span>
+                    </button>
+                </div>`;
+                this._els = {
+                    scene: root.querySelector('[data-role="scene"]'),
+                    stage: root.querySelector('[data-role="stage"]'),
+                    pill: root.querySelector('[data-role="pill"]'),
+                    label: root.querySelector('[data-role="label"]'),
+                    progress: root.querySelector('[data-role="progress"]')
+                };
+                this._activeSub = null;
+                this._poolKey = '';
+                this._poolIdx = 0;
+                this._elapsedMs = 0;
+                this._lastFramePerf = performance.now();
+                this._lastLineIdx = -999;
+                this._forceNext = false;
+                this._els.pill.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    this._forceNext = true;
+                });
+            },
+            _destroySub(sub) {
+                if (!sub) return;
+                if (typeof sub.destroy === 'function') {
+                    sub.destroy();
+                } else if (sub._renderer && typeof sub._renderer.destroy === 'function') {
+                    sub._renderer.destroy();
+                    sub._renderer = null;
+                }
+            },
+            _mountSub(sub, ctx) {
+                const e = this._els;
+                if (!e || !e.stage || !sub) return;
+                this._destroySub(this._activeSub);
+                this._activeSub = sub;
+                e.stage.classList.remove('favmix-swap');
+                e.stage.innerHTML = '';
+                void e.stage.offsetWidth;
+                e.stage.classList.add('favmix-swap');
+                sub.build(e.stage);
+                this._elapsedMs = 0;
+                if (typeof ctx.onSubTemplateChange === 'function') {
+                    ctx.onSubTemplateChange(sub.id);
+                }
+            },
+            destroy() {
+                this._destroySub(this._activeSub);
+                this._activeSub = null;
+            },
+            update(ctx) {
+                const e = this._els;
+                const now = performance.now();
+                const dt = Math.min(100, Math.max(0, now - this._lastFramePerf));
+                this._lastFramePerf = now;
+
+                const allTemplates = TEMPLATES.filter(t => !t.isMeta && t.id !== 'fav-mix');
+                const rawFavs = Array.isArray(ctx.favoriteIds) ? ctx.favoriteIds : [];
+                const favTemplates = rawFavs
+                    .filter(id => id !== 'fav-mix')
+                    .map(id => allTemplates.find(t => t.id === id))
+                    .filter(Boolean);
+                const usingAll = favTemplates.length === 0;
+                const pool = usingAll ? allTemplates : favTemplates;
+                if (pool.length === 0) return;
+
+                const poolKey = (usingAll ? 'all:' : 'fav:') + pool.map(t => t.id).join(',');
+                if (poolKey !== this._poolKey) {
+                    this._poolKey = poolKey;
+                    const existingIdx = this._activeSub ? pool.findIndex(t => t.id === this._activeSub.id) : -1;
+                    if (existingIdx >= 0) {
+                        this._poolIdx = existingIdx;
+                    } else {
+                        this._poolIdx = 0;
+                        this._mountSub(pool[0], ctx);
+                    }
+                } else if (!this._activeSub) {
+                    this._poolIdx = 0;
+                    this._mountSub(pool[0], ctx);
+                }
+
+                const ls = ctx.lyricState || {};
+                const lineIdx = typeof ls.index === 'number' ? ls.index : -1;
+                const lineChanged = lineIdx !== this._lastLineIdx;
+                this._lastLineIdx = lineIdx;
+
+                if (ctx.playing) {
+                    this._elapsedMs += dt;
+                }
+
+                if (pool.length > 1) {
+                    const readyWindow = this._elapsedMs >= 9000;
+                    const beatReady = this._elapsedMs >= 10000 && (ctx.peak >= 0.42 || ls.isInstrumental);
+                    const shouldSwitch = this._forceNext
+                        || (readyWindow && lineChanged)
+                        || beatReady
+                        || this._elapsedMs >= 12500;
+
+                    if (shouldSwitch) {
+                        this._forceNext = false;
+                        this._poolIdx = (this._poolIdx + 1) % pool.length;
+                        this._mountSub(pool[this._poolIdx], ctx);
+                    }
+                } else {
+                    this._forceNext = false;
+                    this._elapsedMs = 0;
+                }
+
+                if (this._activeSub) {
+                    this._activeSub.update(ctx);
+                    const suffix = usingAll
+                        ? `All (${this._poolIdx + 1}/${pool.length})`
+                        : (pool.length > 1 ? `${this._poolIdx + 1}/${pool.length}` : '1 Fav');
+                    e.label.textContent = `${this._activeSub.shortName} • ${suffix}`;
+                }
+                const pct = pool.length > 1 ? Math.min(100, (this._elapsedMs / 10000) * 100) : 100;
+                e.progress.style.width = pct.toFixed(1) + '%';
+            }
         }
     ];
 
@@ -943,6 +1086,21 @@
                 <rect x="82" y="33" width="26" height="4.5" rx="1" fill="#1a1916" opacity="0.85"/>
                 <rect x="16" y="45.5" width="88" height="4.5" rx="1" fill="#1a1916" opacity="0.45"/>
                 <rect x="12" y="56" width="80" height="4" rx="1" fill="#1a1916" opacity="0.2"/>
+            </svg>`,
+        'fav-mix': `
+            <svg class="mp-favmix" viewBox="0 0 120 70" aria-hidden="true">
+                <rect x="0" y="0" width="60" height="35" fill="#091538"/>
+                <rect x="60" y="0" width="60" height="35" fill="#a81214"/>
+                <rect x="0" y="35" width="60" height="35" fill="#efece0"/>
+                <rect x="60" y="35" width="60" height="35" fill="#F6EAD2"/>
+                <line x1="60" y1="0" x2="60" y2="70" stroke="#0b0d14" stroke-width="1.5" opacity="0.55"/>
+                <line x1="0" y1="35" x2="120" y2="35" stroke="#0b0d14" stroke-width="1.5" opacity="0.55"/>
+                <rect x="14" y="13" width="32" height="9" rx="2" fill="#38bdf8" opacity="0.55"/>
+                <circle cx="90" cy="17.5" r="7" fill="#FFB7C5"/>
+                <rect x="14" y="49" width="32" height="7" rx="1" fill="#f7ee4c"/>
+                <rect x="74" y="47" width="32" height="10" rx="3" fill="#F26D99"/>
+                <circle cx="60" cy="35" r="14.5" fill="#0c0f18" stroke="#fbbf24" stroke-width="1.8"/>
+                <path d="M60 24.5 L63.1 30.8 L70 31.8 L65 36.7 L66.2 43.6 L60 40.3 L53.8 43.6 L55 36.7 L50 31.8 L56.9 30.8 Z" fill="#fde047"/>
             </svg>`
     };
 
